@@ -9,3 +9,4 @@ Static site: no build step, server or cookies. Names and scores stay in the play
 - **Look:** `ink.css` and `ink.js`, the same two files in every Iramala Games game.
 - **List of games:** comes from `games.js` in [iramala](https://github.com/sergiorozalen/iramala).
 - **Publish:** every push to `main` goes live through GitHub Pages.
+- **Share in Spanish:** `/es/` has the Spanish link preview and opens the game in Spanish. Pictures: `share.png` and `share-es.png`.
