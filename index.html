@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Act Natural</title>
+<meta name="description" content="A party game for three or more and one phone. Everyone gets the secret word except the impostor, who has to act natural.">
+<meta property="og:title" content="Act Natural">
+<meta property="og:description" content="Everyone knows the word except one of you. That one is acting natural.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#f3f5f1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-6 -6 78 78'%3E%3Crect x='-6' y='-6' width='78' height='78' rx='14' fill='%23f3f5f1'/%3E%3Cpath d='M4 18Q18 11 32 19 46 11 60 18 63 46 46 48 37 48 32 39 27 48 18 48 1 46 4 18ZM12 28Q19 21 27 31 18 36 12 28ZM52 28Q45 21 37 31 46 36 52 28Z' fill='%23ff4f7b' fill-rule='evenodd' transform='translate(4 4)'/%3E%3Cpath d='M4 18Q18 11 32 19 46 11 60 18 63 46 46 48 37 48 32 39 27 48 18 48 1 46 4 18ZM12 28Q19 21 27 31 18 36 12 28ZM52 28Q45 21 37 31 46 36 52 28Z' fill='none' stroke='%231f49d8' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="ink.css">
+<style>
+main{max-width:680px;min-height:100vh;min-height:100dvh;margin:auto;padding:10px 20px 0;display:flex;flex-direction:column}
+nav{display:flex;gap:8px;align-items:center;min-height:48px}nav span{flex:1;font-weight:700;font-size:17px;text-align:right}
+nav button{min-height:44px;padding:6px 14px;font-size:16px;border-width:2px}
+[hidden]{display:none!important}
+#app{flex:1;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:2px 0 12px}
+.brand{font:400 16px/1.2 var(--slab);text-decoration:none}
+#lang button{min-height:44px;padding:6px 8px;border:0;background:none;font-size:16px;font-weight:600}
+#lang [aria-pressed=true]{text-decoration:underline;text-decoration-color:var(--pink);text-decoration-thickness:4px;text-underline-offset:5px}
+h1{font-size:clamp(54px,17.4vw,104px);line-height:1;letter-spacing:-.02em;margin-bottom:18px}
+h2{font-size:clamp(33px,9.4vw,52px);margin:10px 0 16px;overflow-wrap:anywhere}
+h2:focus{outline:0}
+p{margin:0 0 12px}
+.stack{display:grid;gap:14px;margin-top:auto;padding:18px 5px 24px 0}
+/* Everyone nods at once. The pink one is always a beat behind. */
+.crowd{margin:auto -20px 0;overflow:hidden}
+.crowd svg{width:100%;max-height:44vh}
+.crowd g g{transform-box:fill-box;transform-origin:45% 100%;animation:nod 3.2s ease-in-out infinite}
+.crowd .late g{animation-delay:.5s}
+@keyframes nod{0%,38%,100%{transform:rotate(0)}10%,28%{transform:rotate(9deg)}19%{transform:rotate(1deg)}}
+.crowd+.stack{margin-top:0}
+.face{height:clamp(120px,26vh,230px);margin:4px 0 10px}
+.face svg{height:100%;margin:auto;overflow:visible}
+.face text{font:400 84px var(--slab);fill:#fff;text-anchor:middle}
+/* The secret. The word and the impostor's card share size, colour and number of lines, so a glance from across the table tells you nothing. */
+.card{display:grid;align-content:center;height:172px;padding:10px 14px;line-height:1.35;border-radius:4px;background:var(--blue-tint);text-align:center}
+.card p{margin:0}.card .w{font:400 clamp(25px,7.4vw,38px)/1.12 var(--slab);margin:8px 0 10px;text-wrap:balance}
+.card .shut{font:400 31px/1.1 var(--hand);color:var(--blue)}
+/* The whole turn has to fit on a small phone. */
+.turn .face{height:clamp(76px,15vh,200px);margin:0 0 4px}.turn h2{margin:4px 0 12px;font-size:clamp(29px,8vw,46px)}.turn .stack{padding-top:14px}
+#hold{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;min-height:72px}
+#hold.on{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--pink)}
+ol{margin:0 0 14px;padding:0 0 0 1.5em}li{margin-bottom:10px;padding-left:4px}li::marker{font-family:var(--slab);color:var(--blue)}
+.say{font:400 31px/1.1 var(--hand);color:var(--blue);margin:0 0 16px}
+.word{margin:6px 0 18px;padding:20px 18px;background:var(--pink-tint);border-radius:4px;font:400 clamp(30px,9vw,46px)/1.1 var(--slab);text-align:center}
+fieldset{border:0;margin:0 0 22px;padding:0}legend{padding:0 0 7px;font-weight:700}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{position:relative;flex:1 1 auto}
+.opts input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.opts span{display:grid;place-content:center;min-height:52px;padding:6px 12px;border:2px solid var(--blue);border-radius:3px;font-weight:700;font-size:17px;line-height:1.2;text-align:center;background:var(--paper);overflow-wrap:anywhere}
+.opts input:checked+span{background:var(--blue);color:#fff;box-shadow:3px 3px 0 var(--pink)}
+.opts input:focus-visible+span{outline:4px solid var(--pink);outline-offset:3px}
+.vote{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:12px}.vote span{min-height:60px}
+.row{display:flex;gap:8px;margin-bottom:8px}
+.row input{flex:1;min-height:52px;padding:8px 12px;font:600 18px var(--text);color:var(--ink);background:var(--paper);border:2px solid var(--blue);border-radius:3px}
+.row button{width:52px;min-height:52px;padding:0;border:0;background:none;font-size:26px}
+input::placeholder{color:#62688f;opacity:1}
+.hint{font-size:16px;margin:8px 0 0}
+.score{list-style:none;padding:0;margin:0 0 8px}
+.score li{display:flex;gap:12px;align-items:baseline;margin:0;padding:9px 0;border-bottom:2px solid var(--blue-tint)}
+.score span{flex:1;overflow-wrap:anywhere}.score b{font:400 24px/1 var(--slab);min-width:1.4em;text-align:right}.score .hand{font-size:28px}
+#juegos{min-height:231px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body><main>
+<nav hidden><button id="home"></button><span id="where"></span></nav>
+<div id="app"></div>
+<div id="juegos"></div>
+</main>
+<script async src="https://iramala.com/games.js" onerror="document.getElementById('juegos').style.display='none'"></script>
+<script src="words.js"></script>
+<script src="ink.js"></script>
+<script>{
+const $=i=>document.getElementById(i),app=$('app'),KEY='act-natural-1',MAX=14,TWO=6;
+const T={
+en:{title:'Act Natural',desc:'A party game for three or more and one phone. Everyone gets the secret word except the impostor, who has to act natural.',
+ lede:'Everyone here knows the secret word. Except one of you, who is nodding along and hoping nobody asks.',
+ start:'Find the impostor',cont:'Carry on where you were',menu:'Menu',lang:'Language',foot:'For three or more people and one phone.',
+ setup:'Who’s in?',players:'Players',player:n=>`Player ${n}`,add:'Add a player',remove:n=>`Remove ${n}`,
+ hint:'Put them in the order you’re sitting. Names are optional.',how:'Impostors',nums:['One','Two'],two:'With two, neither knows who the other is.',
+ help:'The impostor gets…',helps:['The topic','Nothing at all'],topics:'Topics',zero:'Pick at least one topic.',reset:'Set the scores back to zero',go:'Deal the words',
+ of:(a,b)=>`${a} of ${b}`,pass:n=>`Phone to ${n}`,shut:n=>`For ${n}’s eyes only`,hold:'Hold to look',seen:n=>`Done. Pass it to ${n}`,last:'Done. Everyone’s seen it',
+ yours:'Your word is',none:'You don’t have a word',imp:'You’re the impostor',one:'One of you doesn’t have it.',some:'Two of you don’t have it.',
+ topic:x=>`Topic: ${x}`,notopic:'And no help. Act natural.',nod:'Act natural.',
+ starts:n=>`${n} starts`,rules:['Going round the table, each of you says one word to do with the secret one.','Too obvious and the impostor works it out. Too vague and they’ll think it’s you.','Go round twice. Then argue.'],
+ vote:'Time to vote',forgot:'I’ve forgotten my word',whoforgot:'Who forgot?',back:'Back to the game',
+ point:'Three, two, one, point',pointp:'Everyone points at their suspect at the same time. Who got the most fingers?',pointp2:'Everyone points at a suspect at the same time. Choose the two who got the most fingers.',tie:'A tie? Those who tied give one more clue each, and you point again.',check:'See if you’re right',
+ caught:n=>`You got ${n}`,missed:n=>`It was ${n}`,free:(n,w)=>`${n} didn’t have a word and nobody noticed. ${w} did nothing wrong.`,freesome:n=>`But ${n} didn’t have a word either, and got away with it.`,and:' and ',
+ chance:n=>`One last chance, ${n}. Say out loud what you think the word was.`,show:'Show the word',was:'The word was',right:n=>`Did ${n} get it?`,yes:'Yes',no:'No',toscore:'See the scores',
+ group:'The group wins',wins:n=>`${n} wins`,winp:n=>`${n} win`,
+ pts:'Getting away with it is worth 2 points. Being caught but guessing the word, 1. If every impostor is caught and none guesses it, everyone else gets 1.',
+ again:'Another word',change:'Change players or topics'},
+es:{title:'Disimula',desc:'Un juego de fiesta para tres o más y un solo móvil. Todos reciben la palabra secreta menos el impostor, que tiene que disimular.',
+ lede:'Aquí todo el mundo sabe la palabra secreta. Menos el impostor, que asiente con la cabeza y espera que nadie pregunte.',
+ start:'A por el impostor',cont:'Seguir donde estabais',menu:'Menú',lang:'Idioma',foot:'Para tres personas o más y un solo móvil.',
+ setup:'¿Quién juega?',players:'Jugadores',player:n=>`Jugador ${n}`,add:'Añadir a alguien',remove:n=>`Quitar a ${n}`,
+ hint:'Ponedlos en el orden en que estáis sentados. Los nombres son opcionales.',how:'Impostores',nums:['Uno','Dos'],two:'Si son dos, ninguno sabe quién es el otro.',
+ help:'El impostor recibe…',helps:['El tema','Nada de nada'],topics:'Temas',zero:'Elegid al menos un tema.',reset:'Poner los puntos a cero',go:'Repartir palabras',
+ of:(a,b)=>`${a} de ${b}`,pass:n=>`El móvil, para ${n}`,shut:n=>`Solo puede mirar ${n}`,hold:'Mantén pulsado para mirar',seen:n=>`Listo. Pásaselo a ${n}`,last:'Listo. Ya lo ha visto todo el mundo',
+ yours:'Tu palabra es',none:'No tienes palabra',imp:'Eres el impostor',one:'Hay alguien que no la tiene.',some:'Hay dos que no la tienen.',
+ topic:x=>`Tema: ${x}`,notopic:'Y sin ayuda. Disimula.',nod:'Disimula.',
+ starts:n=>`Empieza ${n}`,rules:['Por turnos, cada uno dice una sola palabra que tenga que ver con la secreta.','Si es muy clara, el impostor la adivina. Si es muy vaga, pensarán que eres tú.','Dad dos vueltas. Y luego, a discutir.'],
+ vote:'Hora de votar',forgot:'Se me ha olvidado mi palabra',whoforgot:'¿A quién se le ha olvidado?',back:'Volver a la partida',
+ point:'Tres, dos, uno, señalad',pointp:'Señalad todos a la vez a quien os parezca sospechoso. ¿A quién apuntan más dedos?',pointp2:'Señalad todos a la vez a quien os parezca sospechoso. Elegid a los dos con más dedos.',tie:'¿Empate? Quienes hayan empatado dan una pista más y volvéis a señalar.',check:'A ver si es verdad',
+ caught:n=>`Habéis pillado a ${n}`,missed:(n,k)=>`${k>1?'Eran':'Era'} ${n}`,free:(n,w)=>`${n} no tenía palabra y nadie se ha dado cuenta. Le debéis una disculpa a ${w}.`,freesome:n=>`Pero ${n} tampoco tenía palabra, y se ha librado.`,and:' y ',
+ chance:n=>`Última oportunidad, ${n}. Di en voz alta qué palabra crees que era.`,show:'Ver la palabra',was:'La palabra era',right:n=>`¿La ha acertado ${n}?`,yes:'Sí',no:'No',toscore:'Ver los puntos',
+ group:'Gana el grupo',wins:n=>`Gana ${n}`,winp:n=>`Ganan ${n}`,
+ pts:'Librarse vale 2 puntos. Que te pillen y acertar la palabra, 1. Si caen todos los impostores y ninguno la acierta, los demás se llevan 1.',
+ again:'Otra palabra',change:'Cambiar jugadores o temas'}};
+
+const TOPICS=[],BY=new Map();
+for(const l of WORDS.trim().split('\n')){const[en,es]=l.replace(/^# /,'').split(' | ');
+ if(l[0]==='#')TOPICS.push({en,es,w:[]});else{const w={en,es,t:TOPICS.at(-1)};w.t.w.push(w);BY.set(w.t.en+'/'+en,w)}}
+const idOf=w=>w.t.en+'/'+w.en;
+
+// view: home, setup, deal, clues, peek, vote, reveal, word, score. live: the view to come back to.
+// players: n the name, p the points. imp: who has no word. acc: who was voted. got: for each one caught, whether they guessed it. gain: points this round.
+let S={view:'home',live:'',players:[0,0,0,0].map(()=>({n:'',p:0})),k:1,help:0,off:[],used:[],word:'',imp:[],i:0,first:0,acc:[],got:[],gain:[]},L=new URLSearchParams(location.search).get('lang'),lock=null;
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&Array.isArray(o.players)&&o.players.length>2&&(!o.live||BY.has(o.word)))S={...S,...o};if(!T[L])L=localStorage.getItem('lang')}catch{}
+if(!T[L])L='en';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem('lang',L)}catch{}};
+const awake=async()=>{try{if(!lock||lock.released)lock=await navigator.wakeLock.request('screen')}catch{}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.view===S.live)awake()});
+const esc=s=>s.replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
+const plain=i=>S.players[i].n.trim()||T[L].player(i+1),name=i=>esc(plain(i));
+const names=a=>{const n=a.map(name),j=T[L].and;if(n.length<2)return n.join('');return n.slice(0,-1).join(', ')+(L==='es'&&/^h?i(?![aeo])/i.test(n.at(-1))?' e ':j)+n.at(-1)};
+const any=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
+const caught=()=>S.acc.filter(i=>S.imp.includes(i)),free=()=>S.imp.filter(i=>!S.acc.includes(i));
+// Adds one to the daily totals of Iramala Games. No names and no words.
+const count=k=>window.IRAMALA?.count?.(k);
+const go=o=>{Object.assign(S,o);if(!['home','setup','peek'].includes(S.view)){S.live=S.view;awake()}show()};
+
+function round(){
+ const all=TOPICS.filter(t=>!S.off.includes(t.en)).flatMap(t=>t.w.map(idOf)),fresh=all.filter(w=>!S.used.includes(w));
+ // A word never seen on this phone, if there is one. Otherwise, the one seen longest ago.
+ const word=fresh.length?fresh[any(fresh.length)]:all.sort((a,b)=>S.used.indexOf(a)-S.used.indexOf(b))[0];
+ S.used=S.used.filter(w=>w!==word).concat(word);
+ const n=S.players.length,ids=S.players.map((_,i)=>i),imp=[];
+ for(let k=n>=TWO?S.k:1;k--;)imp.push(ids.splice(any(ids.length),1)[0]);
+ count('start');go({view:'deal',word,imp,i:0,first:any(n),acc:[],got:[],gain:[]})}
+
+const HEAD='M-10 262-6 208Q-70 190-74 112-76 20 20 14 92 12 104 72L108 96 132 126Q136 134 122 137L118 138 126 150 98 158 122 176 112 188Q112 212 84 212L70 210 78 262Z';
+const SKY='#6d8cf0';
+const head=(c,d)=>`<path d="${HEAD}" fill="${c}"/><path d="M-10 262-6 208Q-70 190-74 112-76 60-40 34-44 120 8 150 40 170 34 262Z" fill="url(#${d})"/><circle cx="80" cy="88" r="13" fill="#f3f5f1"/><circle cx="86" cy="89" r="6" fill="${c}"/>`;
+const crowd=()=>`<div class="crowd"><svg viewBox="0 0 390 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${[[40,0],[165,0],[290,0],[-18,82],[104,82,1],[226,82],[348,82]].map(([x,y,l])=>`<g${l?' class="late"':''} transform="translate(${x} ${y}) scale(.66)" style="mix-blend-mode:multiply"><g>${head(l?INK.PINK:SKY,l?'dots':'dots2')}</g></g>`).join('')}</svg></div>`;
+const face=(t,c)=>`<div class="face"><svg viewBox="-80 5 218 258" aria-hidden="true"><g filter="url(#rough)">${head(c||SKY,c?'dots':'dots2')}</g>${t?`<text x="28" y="128">${t}</text>`:''}</svg></div>`;
+const letter=i=>esc([...S.players[i].n.trim()][0]?.toUpperCase()||String(i+1));
+
+function show(focus=true){save();const t=T[L],v=S.view;
+ document.documentElement.lang=L;document.title=t.title;document.querySelector('meta[name=description]').content=t.desc;
+ document.querySelector('nav').hidden=v==='home';$('juegos').hidden=v!=='home';$('home').textContent=t.menu;
+ $('where').textContent=v==='deal'?t.of(S.i+1,S.players.length):'';
+ app.className=v==='deal'||v==='peek'?'turn':'';
+ ({home,setup,deal,clues,peek,vote,reveal,word,score})[v](t);
+ if(focus){scrollTo(0,0);const h=app.querySelector('h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}
+const on=(id,f)=>$(id)&&$(id).addEventListener('click',f);
+
+function home(t){
+ app.innerHTML=`<div class="top"><a class="brand" href="https://iramala.com/${L==='es'?'?lang=es':''}">Iramala Games</a><div id="lang" role="group" aria-label="${t.lang}"><button lang="en" aria-pressed="${L==='en'}">English</button><button lang="es" aria-pressed="${L==='es'}">Español</button></div></div><h1>${t.title}</h1><p>${t.lede}</p>${crowd()}<div class="stack">${S.live?`<button id="cont">${t.cont}</button>`:''}<button class="main" id="start">${t.start}</button><p class="hint">${t.foot}</p></div>`;
+ for(const b of $('lang').children)b.onclick=()=>{L=b.lang;show(false);$('lang').querySelector(`[lang=${L}]`).focus({preventScroll:true})};
+ on('cont',()=>go({view:S.live}));on('start',()=>go({view:'setup'}))}
+
+function setup(t){
+ const opt=(type,n,val,on,html)=>`<label><input type="${type}" name="${n}" value="${val}"${on?' checked':''}><span>${html}</span></label>`,n=S.players.length;
+ app.innerHTML=`<h2>${t.setup}</h2><form id="form" style="display:contents"><fieldset><legend>${t.players}</legend>${S.players.map((p,i)=>`<div class="row"><input data-i="${i}" aria-label="${t.player(i+1)}" placeholder="${t.player(i+1)}" value="${esc(p.n)}" maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="next">${n>3?`<button type="button" data-x="${i}" aria-label="${t.remove(name(i))}">×</button>`:''}</div>`).join('')}${n<MAX?`<button type="button" id="add">${t.add}</button>`:''}<p class="hint">${t.hint}</p></fieldset>
+${n>=TWO?`<fieldset><legend>${t.how}</legend><div class="opts">${t.nums.map((w,i)=>opt('radio','k',i+1,S.k===i+1,w)).join('')}</div><p class="hint">${t.two}</p></fieldset>`:''}
+<fieldset><legend>${t.help}</legend><div class="opts">${t.helps.map((w,i)=>opt('radio','help',i,S.help===i,w)).join('')}</div></fieldset>
+<fieldset><legend>${t.topics}</legend><div class="opts">${TOPICS.map((w,i)=>opt('checkbox','topic',i,!S.off.includes(w.en),w[L])).join('')}</div><p class="hint" id="zero" role="status"></p></fieldset>
+<div class="stack">${S.players.some(p=>p.p)?`<button type="button" id="reset">${t.reset}</button>`:''}<button class="main" id="deal">${t.go}</button></div></form>`;
+ const f=$('form'),inputs=()=>[...f.querySelectorAll('[data-i]')];
+ // Changing the players or settings drops the round that was under way.
+ const redraw=()=>{S.live='';const y=scrollY;show(false);scrollTo(0,y)};
+ f.oninput=e=>{const d=e.target;
+  if(d.dataset.i)S.players[d.dataset.i].n=d.value;
+  if(d.name==='k')S.k=+d.value;if(d.name==='help')S.help=+d.value;
+  if(d.name==='topic')S.off=TOPICS.filter((_,i)=>!f.querySelector(`[name=topic][value="${i}"]`).checked).map(x=>x.en);
+  const none=S.off.length>=TOPICS.length;$('deal').disabled=none;$('zero').textContent=none?t.zero:'';save()};
+ f.oninput({target:{dataset:{}}});
+ f.onkeydown=e=>{if(e.key==='Enter'&&e.target.dataset.i){e.preventDefault();const n=inputs()[+e.target.dataset.i+1];n?n.focus():e.target.blur()}};
+ f.onsubmit=e=>{e.preventDefault();round()};
+ on('add',()=>{S.players.push({n:'',p:0});redraw();inputs().at(-1).focus()});
+ on('reset',()=>{for(const p of S.players)p.p=0;redraw();$('deal').focus()});
+ for(const b of f.querySelectorAll('[data-x]'))b.onclick=()=>{S.players.splice(b.dataset.x,1);redraw();inputs()[Math.min(b.dataset.x,S.players.length-1)].focus({preventScroll:true})}}
+
+// One person's card. The word is only in the page while the button is held down.
+function secret(t,i,done){
+ const w=BY.get(S.word),imp=S.imp.includes(i),tp=esc(w.t[L]);
+ const shut=`<p class="shut">${t.shut(name(i))}</p>`,lines=imp?[t.none,t.imp,S.help?t.notopic:`${t.topic(tp)}. ${t.nod}`]:[t.yours,esc(w[L]),`${t.topic(tp)}. ${S.imp.length>1?t.some:t.one}`];
+ const card=$('card'),b=$('hold');card.innerHTML=shut;
+ const open=()=>{card.innerHTML=`<p>${lines[0]}</p><p class="w">${lines[1]}</p><p>${lines[2]}</p>`;b.classList.add('on');done()},close=()=>{card.innerHTML=shut;b.classList.remove('on')};
+ b.onpointerdown=e=>{if(e.button)return;try{b.setPointerCapture(e.pointerId)}catch{}open()};
+ b.onpointerup=b.onpointercancel=b.onlostpointercapture=b.onblur=close;
+ b.oncontextmenu=e=>e.preventDefault();
+ b.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)open()}};b.onkeyup=close;
+ // Screen readers and switches send a click with no press: there, one click opens and the next one closes.
+ b.onclick=e=>{if(!e.detail&&!e.pointerType)b.classList.contains('on')?close():open()};
+ document.onvisibilitychange=()=>{if(document.hidden&&b.isConnected)close()}}
+
+function deal(t){const i=S.i,last=i===S.players.length-1;
+ app.innerHTML=`${face(letter(i))}<h2>${t.pass(name(i))}</h2><div class="card" id="card" aria-live="polite"></div><div class="stack"><button class="main" id="hold">${t.hold}</button><button id="next" disabled>${last?t.last:t.seen(name(i+1))}</button></div>`;
+ secret(t,i,()=>$('next').disabled=false);
+ on('next',()=>last?go({view:'clues'}):go({i:i+1}))}
+
+function clues(t){
+ app.innerHTML=`${face(letter(S.first))}<h2>${t.starts(name(S.first))}</h2><ol>${t.rules.map(r=>`<li>${r}</li>`).join('')}</ol><div class="stack"><button class="main" id="vote">${t.vote}</button><button id="forgot">${t.forgot}</button></div>`;
+ on('vote',()=>go({view:'vote',acc:[]}));on('forgot',()=>go({view:'peek',i:-1}))}
+
+function peek(t){const i=S.i;
+ app.innerHTML=i<0?`<h2>${t.whoforgot}</h2><div class="opts vote">${S.players.map((_,j)=>`<button data-j="${j}">${name(j)}</button>`).join('')}</div><div class="stack"><button id="back">${t.back}</button></div>`
+ :`${face(letter(i))}<h2>${t.pass(name(i))}</h2><div class="card" id="card" aria-live="polite"></div><div class="stack"><button class="main" id="hold">${t.hold}</button><button id="back">${t.back}</button></div>`;
+ for(const b of app.querySelectorAll('[data-j]'))b.onclick=()=>go({i:+b.dataset.j});
+ if(i>=0)secret(t,i,()=>{});
+ on('back',()=>go({view:'clues'}))}
+
+function vote(t){const k=S.imp.length;
+ app.innerHTML=`<h2>${t.point}</h2><p>${k>1?t.pointp2:t.pointp}</p><div class="opts vote" role="group" aria-label="${t.point}">${S.players.map((_,i)=>`<label><input type="${k>1?'checkbox':'radio'}" name="v" value="${i}"${S.acc.includes(i)?' checked':''}><span>${name(i)}</span></label>`).join('')}</div><p class="hint">${t.tie}</p><div class="stack"><button class="main" id="check">${t.check}</button><button id="back">${t.back}</button></div>`;
+ const all=[...app.querySelectorAll('input')],f=()=>{S.acc=all.filter(x=>x.checked).map(x=>+x.value);$('check').disabled=S.acc.length!==k;for(const x of all)x.disabled=k>1&&S.acc.length===k&&!x.checked;save()};
+ for(const x of all)x.onchange=f;f();
+ on('check',()=>go({view:'reveal'}));on('back',()=>go({view:'clues'}))}
+
+function reveal(t){const c=caught(),f=free();
+ app.innerHTML=c.length?`${face(c.length>1?'':letter(c[0]),INK.PINK)}<h2>${t.caught(names(c))}</h2>${f.length?`<p>${t.freesome(names(f))}</p>`:''}<p class="say">${t.chance(names(c))}</p><div class="stack"><button class="main" id="show">${t.show}</button></div>`
+ :`${face(f.length>1?'':letter(f[0]),INK.PINK)}<h2>${t.missed(names(f),f.length)}</h2><p>${f.length>1&&L==='es'?t.free(names(f),names(S.acc)).replace('no tenía','no tenían'):t.free(names(f),names(S.acc))}</p><div class="stack"><button class="main" id="show">${t.show}</button></div>`;
+ on('show',()=>go({view:'word',got:[]}))}
+
+function word(t){const c=caught(),w=BY.get(S.word),who=c[S.got.length];
+ app.innerHTML=`<h2>${t.was}</h2><p class="word">${esc(w[L])}</p>${c.length?`<p class="say">${t.right(name(who))}</p>`:''}<div class="stack">${c.length?`<button class="main" id="yes">${t.yes}</button><button id="no">${t.no}</button>`:`<button class="main" id="sum">${t.toscore}</button>`}</div>`;
+ const tell=g=>{const got=[...S.got,g];got.length<c.length?go({got}):sum(got)};
+ on('yes',()=>tell(true));on('no',()=>tell(false));on('sum',()=>sum([]))}
+
+function sum(got){const c=caught(),f=free();
+ const gain=S.players.map((_,i)=>f.includes(i)?2:c.includes(i)?+got[c.indexOf(i)]:+(!f.length&&!got.some(Boolean)));
+ S.players.forEach((p,i)=>p.p+=gain[i]);count('finish');go({view:'score',got,gain})}
+
+function score(t){const won=S.imp.filter(i=>S.gain[i]);
+ const order=S.players.map((_,i)=>i).sort((a,b)=>S.players[b].p-S.players[a].p||a-b);
+ app.innerHTML=`<h2>${won.length>1?t.winp(names(won)):won.length?t.wins(names(won)):t.group}</h2><ul class="score">${order.map(i=>`<li><span>${name(i)}</span>${S.gain[i]?`<i class="hand" style="font-style:normal">+${S.gain[i]}</i>`:''}<b>${S.players[i].p}</b></li>`).join('')}</ul><p class="hint">${t.pts}</p><div class="stack"><button class="main" id="again">${t.again}</button><button id="change">${t.change}</button></div>`;
+ on('again',round);on('change',()=>go({view:'setup'}))}
+
+on('home',()=>go({view:'home'}));
+show(false);
+}</script></body></html>
